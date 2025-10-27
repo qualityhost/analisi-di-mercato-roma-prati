@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analisi Mercato: Roma Prati 2024</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Chosen Palette: Calm Neutral (Base: bg-gray-50, Text: text-gray-800, Accent: text-teal-700, Charts: teal/blue/gray) -->
+    <!-- Application Structure Plan: Struttura a tab [Sintesi, Analisi, Opportunità, Strategia] per un'esplorazione non lineare. 'Sintesi' (default) offre un cruscotto con KPI e stagionalità. 'Analisi' approfondisce domanda/offerta con grafici (Doughnut, Bar). 'Opportunità' mostra metriche chiave (ADR/Occupazione via Bar Oriz.) e un calendario 2024. 'Strategia' fornisce un piano d'azione e raccomandazioni. Questa architettura guida l'investitore dal 'Perché' (Sintesi) al 'Cosa' (Analisi), 'Quando' (Opportunità) e 'Come' (Strategia), risultando più intuitiva di un report statico. -->
+    <!-- Visualization & Content Choices: 
+        - Info: Stagionalità -> Goal: Mostrare picchi/cali -> Viz: Line Chart (Chart.js) -> Interaction: Tooltip -> Justification: Chiara visualizzazione dei trend mensili.
+        - Info: Origine Turisti -> Goal: Mostrare mix IT/Intl -> Viz: Doughnut Chart (Chart.js) -> Interaction: Tooltip -> Justification: Semplice proporzione.
+        - Info: Offerta Ricettiva -> Goal: Mostrare concorrenza -> Viz: Bar Chart (Chart.js) -> Interaction: Tooltip -> Justification: Confronto categorie.
+        - Info: ADR per Tipologia -> Goal: Confrontare redditività -> Viz: Horizontal Bar Chart (Chart.js) -> Interaction: Tooltip -> Justification: Confronto diretto tariffe.
+        - Info: Occupazione per Tipologia -> Goal: Confrontare domanda -> Viz: Horizontal Bar Chart (Chart.js) -> Interaction: Tooltip -> Justification: Confronto diretto tassi.
+        - Info: Date Chiave 2024 -> Goal: Evidenziare opportunità -> Viz: Lista HTML stilizzata -> Interaction: Nessuna -> Justification: Informazione chiara e scansionabile.
+        - Info: Piano d'Azione -> Goal: Riassumere strategia -> Viz: Cards HTML (Tailwind) -> Interaction: Nessuna -> Justification: Passaggi chiari e azionabili.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f9fafb; /* bg-gray-50 */
+        }
+        .nav-button {
+            @apply px-4 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-200 hover:text-gray-900 transition-colors duration-200;
+        }
+        .nav-button.active {
+            @apply bg-teal-600 text-white hover:bg-teal-700;
+        }
+        .section {
+            display: none;
+        }
+        .section.active {
+            display: block;
+        }
+        .kpi-card {
+            @apply bg-white p-6 rounded-xl shadow-lg border border-gray-100 transition-all duration-300 hover:shadow-xl;
+        }
+        .kpi-title {
+            @apply text-sm font-medium text-teal-700 mb-1;
+        }
+        .kpi-value {
+            @apply text-2xl font-bold text-gray-800;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <header class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row justify-between items-center">
+            <h1 class="text-2xl font-bold text-teal-700">Analisi Investitore: Roma (Prati) 2024</h1>
+            <nav id="navigation" class="flex space-x-2 mt-4 sm:mt-0">
+                <button class="nav-button active" data-target="sezione-sintesi">Sintesi</button>
+                <button class="nav-button" data-target="sezione-analisi">Analisi di Mercato</button>
+                <button class="nav-button" data-target="sezione-opportunita">Opportunità</button>
+                <button class="nav-button" data-target="sezione-strategia">Strategia</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+
+        <!-- Sezione 1: Sintesi -->
+        <section id="sezione-sintesi" class="section active space-y-8">
+            <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
+                <h2 class="text-2xl font-bold text-gray-800 mb-3">Sintesi Esecutiva: Perché Investire a Prati</h2>
+                <p class="text-gray-600">
+                    Questa analisi valuta il quartiere Prati di Roma come destinazione per un investimento immobiliare turistico nel 2024. Prati emerge come un mercato "premium" ad alta redditività, spinto dalla sua posizione strategica (Vaticano, Stadio Olimpico), dall'eleganza residenziale e dall'imminente Giubileo 2025. L'analisi è progettata per guidare un investitore attraverso le dinamiche di mercato e definire una strategia d'ingresso efficace.
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="kpi-card">
+                    <h3 class="kpi-title">Posizione Strategica</h3>
+                    <p class="kpi-value">Vaticano</p>
+                    <p class="text-sm text-gray-500">Driver primario di domanda internazionale tutto l'anno.</p>
+                </div>
+                <div class="kpi-card">
+                    <h3 class="kpi-title">Target Profittevole</h3>
+                    <p class="kpi-value">Affluente</p>
+                    <p class="text-sm text-gray-500">Turisti (coppie, famiglie) e business traveller con alta capacità di spesa.</p>
+                </div>
+                <div class="kpi-card">
+                    <h3 class="kpi-title">Domanda Eventi</h3>
+                    <p class="kpi-value">Alta Frequenza</p>
+                    <p class="text-sm text-gray-500">Stadio Olimpico, concerti, tribunali e uffici generano flussi costanti.</p>
+                </div>
+                <div class="kpi-card">
+                    <h3 class="kpi-title">Opportunità Unica</h3>
+                    <p class="kpi-value">Giubileo 2025</p>
+                    <p class="text-sm text-gray-500">Inizio a Dicembre 2024. Previsto un boom di domanda e prezzi.</p>
+                </div>
+            </div>
+
+            <div>
+                <h3 class="text-xl font-bold text-gray-800 mb-4 text-center">Stagionalità Stimata (Occupazione %)</h3>
+                <p class="text-center text-gray-600 mb-4 max-w-3xl mx-auto">
+                    Prati gode di una stagionalità meno marcata rispetto ad altre aree, grazie alla domanda business e religiosa. I picchi primaverili e autunnali sono forti, con un'eccellente tenuta anche in estate e un'opportunità di picco a Dicembre 2024.
+                </p>
+                <div class="chart-container bg-white p-4 rounded-xl shadow-lg border border-gray-100">
+                    <canvas id="seasonalityChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sezione 2: Analisi di Mercato -->
+        <section id="sezione-analisi" class="section space-y-8">
+            <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
+                <h2 class="text-2xl font-bold text-gray-800 mb-3">Analisi di Mercato: Domanda e Offerta</h2>
+                <p class="text-gray-600">
+                    Il mercato di Prati è maturo e competitivo. La domanda è robusta e diversificata, mentre l'offerta è di livello medio-alto, con molti operatori professionali. Capire questo equilibrio è fondamentale per posizionarsi correttamente.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4 text-center">Analisi della Domanda</h3>
+                    <p class="text-center text-gray-600 mb-4">
+                        La domanda è a forte trazione internazionale, attratta principalmente dalla Città del Vaticano. Seguono motivazioni legate a eventi (sportivi, concerti) e al turismo business/legale data la vicinanza con tribunali e uffici.
+                    </p>
+                    <div class="chart-container" style="max-width: 400px; height: 350px; max-height: 350px;">
+                        <canvas id="originChart"></canvas>
+                    </div>
+                    <ul class="mt-6 space-y-2 text-gray-600">
+                        <li><span class="font-semibold text-teal-700">Motivazioni:</span> Cultura/Religione (Vaticano), Eventi (Stadio Olimpico), Business/Affari, Shopping (Via Cola di Rienzo).</li>
+                        <li><span class="font-semibold text-teal-700">Canali OTA:</span> Booking.com e Airbnb dominano, con una buona presenza di prenotazioni dirette per le strutture più affermate.</li>
+                        <li><span class="font-semibold text-teal-700">Criticità Recensioni:</span> Le critiche più comuni riguardano il rumore (su strade trafficate) e la mancanza di servizi "da hotel" (es. reception H24).</li>
+                    </ul>
+                </div>
+                
+                <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4 text-center">Analisi dell'Offerta (Competitor)</h3>
+                    <p class="text-center text-gray-600 mb-4">
+                        L'offerta extra-alberghiera è dominata da B&B e Affittacamere (spesso professionali) e Case Vacanza. Gli hotel sono presenti ma tendono a essere di categoria superiore (4 stelle), rappresentando una concorrenza diversa.
+                    </p>
+                    <div class="chart-container" style="height: 350px; max-height: 350px;">
+                        <canvas id="supplyChart"></canvas>
+                    </div>
+                    <ul class="mt-6 space-y-2 text-gray-600">
+                        <li><span class="font-semibold text-teal-700">Punti di Forza Competitor:</span> Alto livello di design, professionalità nella gestione, ottime recensioni, posizioni strategiche vicino alla Metro A.</li>
+                        <li><span class="font-semibold text-teal-700">Punti di Debolezza:</span> Prezzi elevati, standardizzazione dell'offerta, difficoltà di parcheggio, servizi impersonali.</li>
+                        <li><span class="font-semibold text-teal-700">Tendenza:</span> Crescita del "property management" professionale che gestisce più unità nello stesso edificio.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Sezione 3: Opportunità -->
+        <section id="sezione-opportunita" class="section space-y-8">
+            <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
+                <h2 class="text-2xl font-bold text-gray-800 mb-3">Opportunità: Metriche e Calendario</h2>
+                <p class="text-gray-600">
+                    L'analisi delle metriche di prezzo e occupazione, combinata con le date chiave del 2024, rivela le opportunità di massimizzazione dei ricavi. Gli immobili più piccoli (bilocali) mostrano spesso l'occupazione più alta, mentre i trilocali permettono un ADR superiore.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4 text-center">ADR Medio Stimato per Tipologia</h3>
+                    <p class="text-center text-gray-600 mb-4">
+                        Stima delle tariffe medie giornaliere. I trilocali e quadrilocali (più rari) comandano prezzi significativamente più alti, ideali per famiglie o gruppi.
+                    </p>
+                    <div class="chart-container" style="height: 300px; max-height: 300px;">
+                        <canvas id="adrChart"></canvas>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4 text-center">Occupazione Media Stimata per Tipologia</h3>
+                    <p class="text-center text-gray-600 mb-4">
+                        L'occupazione è generalmente alta. I bilocali sono i più richiesti per coppie e viaggiatori singoli, garantendo una saturazione più costante.
+                    </p>
+                    <div class="chart-container" style="height: 300px; max-height: 300px;">
+                        <canvas id="occChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
+                <h3 class="text-xl font-bold text-gray-800 mb-4 text-center">Calendario Opportunità 2024</h3>
+                <p class="text-center text-gray-600 mb-6 max-w-3xl mx-auto">
+                    Date chiave per strategie di pricing dinamico. La domanda non è solo legata alle festività classiche, ma anche a eventi sportivi e religiosi specifici.
+                </p>
+                <ul class="space-y-4">
+                    <li class="flex items-center p-3 bg-gray-50 rounded-lg">
+                        <span class="text-lg font-bold text-teal-700 w-32">Febbraio - Marzo</span>
+                        <span class="text-gray-700">Torneo 6 Nazioni di Rugby (Stadio Olimpico). Fortissima domanda nei weekend delle partite.</span>
+                    </li>
+                    <li class="flex items-center p-3 bg-gray-50 rounded-lg">
+                        <span class="text-lg font-bold text-teal-700 w-32">17 Marzo</span>
+                        <span class="text-gray-700">Maratona di Roma. Picco di domanda per atleti e famiglie.</span>
+                    </li>
+                    <li class="flex items-center p-3 bg-gray-50 rounded-lg">
+                        <span class="text-lg font-bold text-teal-700 w-32">29 Mar - 1 Apr</span>
+                        <span class="text-gray-700">Weekend di Pasqua. Alta stagione per turismo religioso e culturale (Vaticano).</span>
+                    </li>
+                    <li class="flex items-center p-3 bg-gray-50 rounded-lg">
+                        <span class="text-lg font-bold text-teal-700 w-32">25 Apr / 1 Mag</span>
+                        <span class="text-gray-700">Ponti di Primavera. Flusso costante di turisti italiani ed europei.</span>
+                    </li>
+                    <li class="flex items-center p-3 bg-gray-50 rounded-lg">
+                        <span class="text-lg font-bold text-teal-700 w-32">Maggio - Luglio</span>
+                        <span class="text-gray-700">Concerti estivi allo Stadio Olimpico. Picchi di domanda infrasettimanale e weekend.</span>
+                    </li>
+                    <li class="flex items-center p-3 bg-white border border-teal-500 rounded-lg shadow-inner">
+                        <span class="text-lg font-bold text-red-600 w-32">Dicembre (da 24)</span>
+                        <span class="text-gray-800 font-semibold">Apertura Giubileo 2025. Inizio di un periodo di domanda eccezionale che durerà tutto l'anno successivo.</span>
+                    </li>
+                </ul>
+            </div>
+        </section>
+        
+        <!-- Sezione 4: Strategia -->
+        <section id="sezione-strategia" class="section space-y-8">
+            <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
+                <h2 class="text-2xl font-bold text-gray-800 mb-3">Strategia d'Ingresso per l'Investitore</h2>
+                <p class="text-gray-600">
+                    Considerando i tre modelli di investimento (subaffitto, property management, acquisto), il mercato di Prati offre opportunità diverse. L'acquisto è ad alto capitale ma massimizza i ritorni, specialmente con il Giubileo. Il subaffitto (se i contratti lo permettono) e il property management sono vie d'accesso più rapide.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="kpi-card">
+                    <h3 class="kpi-title">Target da Colpire</h3>
+                    <p class="kpi-value">Pellegrini e Famiglie</p>
+                    <p class="text-sm text-gray-500">In vista del Giubileo, il target religioso e le famiglie/gruppi diventeranno primari. Mantenere un focus sul target business/coppie per la domanda standard.</p>
+                </div>
+                <div class="kpi-card">
+                    <h3 class="kpi-title">Immobili su cui Puntare</h3>
+                    <p class="kpi-value">Bilocali e Trilocali</p>
+                    <p class="text-sm text-gray-500">I bilocali per la flessibilità (coppie/business). I trilocali (con 2 bagni) per famiglie e piccoli gruppi, massimizzando l'ADR.</p>
+                </div>
+                <div class="kpi-card">
+                    <h3 class="kpi-title">Canali di Acquisizione</h3>
+                    <p class="kpi-value">Mix OTA + Diretto</p>
+                    <p class="text-sm text-gray-500">Partire con Booking.com (visibilità) e Airbnb (target USA). Sviluppare un sito proprio per disintermediare (cruciale per il Giubileo).</p>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">Punti Differenzianti per Emergere</h3>
+                <p class="text-gray-600 mb-6">In un mercato affollato, la differenziazione è la chiave del successo e permette di giustificare un ADR più alto.</p>
+                <ul class="list-disc list-inside space-y-3 text-gray-700">
+                    <li><span class="font-semibold text-teal-700">Automazione e Self Check-in:</span> Fondamentale per il target business e per efficienza operativa. Offrire un'esperienza fluida e tecnologica.</li>
+                    <li><span class="font-semibold text-teal-700">Design "Residenziale Premium":</span> Evitare l'aspetto "IKEA standard". Investire in un design elegante, che rispecchi l'anima di Prati (toni neutri, materiali di qualità, comfort).</li>
+                    <li><span class="font-semibold text-teal-700">Servizi per il Giubileo:</span> Creare pacchetti "Pellegrino" (es. mappe percorsi, convenzioni ristoranti, kit di benvenuto a tema).</li>
+                    <li><span class="font-semibold text-teal-700">Flessibilità Spazi:</span> Dove possibile, creare piccole postazioni "work-friendly" (scrivania, sedia ergonomica, Wi-Fi alta velocità) per intercettare lo smart working.</li>
+                </ul>
+            </div>
+            
+            <div class="mt-10">
+                <h2 class="text-2xl font-bold text-center text-gray-800 mb-6">Piano d'Azione Pratico: 4 Mosse Chiave</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="bg-teal-700 text-white p-6 rounded-xl shadow-lg">
+                        <span class="text-3xl font-bold">1.</span>
+                        <h4 class="text-lg font-bold mt-2 mb-2">Focus Immobile</h4>
+                        <p class="text-sm opacity-90">Ricerca e acquisisci (acquisto o gestione) bilocali o trilocali in posizioni strategiche (max 10 min a piedi da Metro A o Vaticano).</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
+                        <span class="text-3xl font-bold text-teal-700">2.</span>
+                        <h4 class="text-lg font-bold text-gray-800 mt-2 mb-2">Posizionamento Premium</h4>
+                        <p class="text-sm text-gray-600">Investi in una ristrutturazione/arredo di design, automazione completa (check-in, domotica) e servizio fotografico professionale.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
+                        <span class="text-3xl font-bold text-teal-700">3.</span>
+                        <h4 class="text-lg font-bold text-gray-800 mt-2 mb-2">Strategia Giubileo 2025</h4>
+                        <p class="text-sm text-gray-600">Prepara da ora il pricing dinamico per Dic 2024 - Dic 2025. Imposta tariffe base elevate e sconti solo per lunghi soggiorni o prenotazioni dirette.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
+                        <span class="text-3xl font-bold text-teal-700">4.</span>
+                        <h4 class="text-lg font-bold text-gray-800 mt-2 mb-2">Lancio Multicanale</h4>
+                        <p class="text-sm text-gray-600">Sincronizza i calendari su Booking.com e Airbnb (via Channel Manager) e lancia un mini-sito per prenotazioni dirette (commissioni zero).</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            const buttons = document.querySelectorAll('#navigation .nav-button');
+            const sections = document.querySelectorAll('main .section');
+
+            function showSection(targetId) {
+                sections.forEach(section => {
+                    section.classList.remove('active');
+                });
+                document.getElementById(targetId).classList.add('active');
+                
+                buttons.forEach(button => {
+                    button.classList.remove('active');
+                    if (button.getAttribute('data-target') === targetId) {
+                        button.classList.add('active');
+                    }
+                });
+            }
+
+            buttons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const targetId = button.getAttribute('data-target');
+                    showSection(targetId);
+                });
+            });
+
+            showSection('sezione-sintesi');
+            initCharts();
+        });
+
+        function initCharts() {
+            const chartOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'bottom',
+                    },
+                    tooltip: {
+                        backgroundColor: '#0f766e', 
+                        titleColor: '#ffffff',
+                        bodyColor: '#ffffff',
+                        borderColor: '#0f766e',
+                        borderWidth: 1
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { color: '#374151' },
+                        grid: { color: '#e5e7eb' }
+                    },
+                    x: {
+                        ticks: { color: '#374151' },
+                        grid: { display: false }
+                    }
+                }
+            };
+            
+            const chartOptionsHorizontal = {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#0f766e', 
+                        titleColor: '#ffffff',
+                        bodyColor: '#ffffff',
+                        borderColor: '#0f766e',
+                        borderWidth: 1
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        ticks: { color: '#374151' },
+                        grid: { color: '#e5e7eb' }
+                    },
+                    y: {
+                        ticks: { color: '#374151' },
+                        grid: { display: false }
+                    }
+                }
+            };
+
+            const ctxSeasonality = document.getElementById('seasonalityChart')?.getContext('2d');
+            if (ctxSeasonality) {
+                new Chart(ctxSeasonality, {
+                    type: 'line',
+                    data: {
+                        labels: ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'],
+                        datasets: [{
+                            label: 'Occupazione Stimata (%)',
+                            data: [65, 70, 85, 92, 95, 88, 82, 78, 93, 94, 80, 88],
+                            borderColor: '#0d9488',
+                            backgroundColor: 'rgba(13, 148, 136, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: chartOptions
+                });
+            }
+
+            const ctxOrigin = document.getElementById('originChart')?.getContext('2d');
+            if (ctxOrigin) {
+                new Chart(ctxOrigin, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Turisti Internazionali', 'Turisti Italiani'],
+                        datasets: [{
+                            label: 'Origine',
+                            data: [78, 22],
+                            backgroundColor: ['#0f766e', '#99f6e4'],
+                            borderColor: ['#0f766e', '#99f6e4'],
+                            hoverOffset: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom' },
+                            tooltip: { ...chartOptions.plugins.tooltip }
+                        }
+                    }
+                });
+            }
+            
+            const ctxSupply = document.getElementById('supplyChart')?.getContext('2d');
+            if (ctxSupply) {
+                new Chart(ctxSupply, {
+                    type: 'bar',
+                    data: {
+                        labels: ['B&B/Affittacamere', 'Case Vacanza (App. Interi)', 'Hotel (3-4 Stelle)'],
+                        datasets: [{
+                            label: 'Quota di Mercato (Annunci)',
+                            data: [55, 30, 15],
+                            backgroundColor: ['#14b8a6', '#5eead4', '#a7f3d0'],
+                            borderRadius: 4
+                        }]
+                    },
+                    options: chartOptions
+                });
+            }
+
+            const ctxAdr = document.getElementById('adrChart')?.getContext('2d');
+            if (ctxAdr) {
+                new Chart(ctxAdr, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Bilocale (2-4 pax)', 'Trilocale (4-6 pax)', 'Quadrilocale (6+ pax)'],
+                        datasets: [{
+                            label: 'ADR Medio (€)',
+                            data: [185, 260, 340],
+                            backgroundColor: '#0f766e',
+                            borderRadius: 4
+                        }]
+                    },
+                    options: chartOptionsHorizontal
+                });
+            }
+
+            const ctxOcc = document.getElementById('occChart')?.getContext('2d');
+            if (ctxOcc) {
+                new Chart(ctxOcc, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Bilocale (2-4 pax)', 'Trilocale (4-6 pax)', 'Quadrilocale (6+ pax)'],
+                        datasets: [{
+                            label: 'Occupazione Media (%)',
+                            data: [82, 78, 75],
+                            backgroundColor: '#14b8a6',
+                            borderRadius: 4
+                        }]
+                    },
+                    options: chartOptionsHorizontal
+                });
+            }
+        }
+    </script>
+</body>
+</html>
